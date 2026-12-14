@@ -1,0 +1,11 @@
+## Interface: 11509, 16001
+## Title: LootEnvy
+## Notes: Sulk at whoever wins the item you rolled Need on.
+## Version: 1.0.0
+## SavedVariables: LootEnvyDB
+Domain/Vocabulary.lua
+Domain/RollTracker.lua
+Domain/EnvyPolicy.lua
+Adapters/LootMessageTranslator.lua
+Adapters/WowGame.lua
+App.lua
