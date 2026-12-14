@@ -29,39 +29,43 @@ From a clone on macOS: `./install.sh` (set `WOW_ADDONS` if your AddOns folder is
 Dependencies point inward only. The domain knows nothing about WoW; only `WowGame` calls the game. See [ADR 0001](docs/adr/0001-layered-architecture.md).
 
 ```mermaid
-flowchart LR
+flowchart TB
   subgraph Game["WoW client"]
+    direction LR
     chat["CHAT_MSG_LOOT event"]
-    api["DoEmote, GetTime, group roster, loot templates"]
+    api["DoEmote, GetTime,<br/>group roster, loot templates"]
   end
 
   subgraph App["App.lua: composition root"]
+    direction LR
     events["event handlers"]
     slash["/lootenvy commands"]
-    settings[("LootEnvyDB settings")]
+    settings[("LootEnvyDB<br/>settings")]
   end
 
   subgraph Adapters
+    direction LR
     translator["LootMessageTranslator<br/>chat line to loot event"]
     wow["WowGame<br/>only code that calls the WoW API"]
   end
 
-  subgraph Domain["Domain: plain Lua"]
-    vocab["Vocabulary<br/>Roll, LootEvent, emotes"]
+  subgraph Domain["Domain: plain Lua, no WoW API"]
+    direction LR
     tracker["RollTracker<br/>your recent rolls"]
     policy["EnvyPolicy<br/>is this loss worth sulking about?"]
+    vocab["Vocabulary<br/>Roll, LootEvent, emotes"]
   end
 
-  chat --> events
+  chat -- "loot line" --> events
+  slash --> settings
   events --> translator
+  events --> wow
   events --> tracker
   events --> policy
-  events --> wow
-  slash --> settings
-  wow --> api
   translator --> vocab
   tracker --> vocab
   policy --> vocab
+  wow -- "calls" --> api
 ```
 
 ### Losing a roll
